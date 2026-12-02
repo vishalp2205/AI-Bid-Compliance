@@ -1,0 +1,46 @@
+# --- Web framework ---------------------------------------------------------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# --- Settings & validation -------------------------------------------------
+pydantic==2.10.4
+pydantic-settings==2.7.0
+email-validator==2.2.0
+
+# --- Database --------------------------------------------------------------
+SQLAlchemy==2.0.36
+alembic==1.14.0
+psycopg[binary]==3.2.3
+
+# --- Auth ------------------------------------------------------------------
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+
+# --- Background jobs -------------------------------------------------------
+celery==5.4.0
+redis==5.2.1
+
+# --- Config / misc ---------------------------------------------------------
+PyYAML==6.0.2
+python-dateutil==2.9.0.post0
+httpx==0.28.1
+
+# --- Document pipeline (Phase 2) -------------------------------------------
+# These are ordinary, small wheels -- not the heavy ML stack, which stays in
+# requirements-ai.txt for Phase 3 (sentence-transformers/chromadb/spacy/torch).
+PyMuPDF==1.25.1        # text extraction + page rendering for the viewer
+pdfplumber==0.11.5     # table-aware extraction, used as a PyMuPDF fallback
+pytesseract==0.3.13    # OCR for scanned pages -- degrades gracefully if the
+                       # tesseract binary isn't installed (see extraction/ocr.py)
+Pillow==11.0.0
+reportlab==4.2.5       # generates the synthetic SPECIMEN demo documents
+
+# --- Tests -----------------------------------------------------------------
+pytest==8.3.4
+pytest-cov==6.0.0
+
+# NOTE: the heavy AI dependencies (sentence-transformers, chromadb, spacy,
+# the LLM SDKs) are introduced in Phase 3 via requirements-ai.txt so that
+# Phase 1 and 2 install in well under a minute on a student laptop.

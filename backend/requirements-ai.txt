@@ -1,0 +1,16 @@
+# Installed from Phase 3 onward. Kept separate because these are large
+# (torch alone is >2 GB) and are not needed to run Phase 1 or Phase 2.
+-r requirements.txt
+sentence-transformers==3.3.1
+chromadb==0.5.23
+# spacy was listed here from early planning but is never imported anywhere
+# in this codebase (services/rag/service.py does its own chunking + regex
+# tokenising, not spacy) -- removed. It was also the thing actually blocking
+# this file from installing on a newer Python (no matching spacy==3.8.3
+# wheel), so dropping unused dead weight is a real fix, not a workaround.
+anthropic==0.42.0
+# openai==1.59.0 was pinned here but never actually imported anywhere in
+# this codebase (only anthropic/ollama are wired up in services/llm/client.py)
+# -- also that exact version was yanked from PyPI, which is what was blocking
+# this install. Bumped to the nearest available version.
+openai==1.59.2

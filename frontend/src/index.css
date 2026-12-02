@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Self-hosted typography.
+
+   Government sites must work on constrained networks, so no external font CDN
+   is used. Run `node scripts/fetch-fonts.mjs` once to download the Noto Sans
+   files into public/fonts/. Until then the fallback stack below renders the
+   site correctly -- nothing breaks, it just uses the system UI font.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('/fonts/NotoSansDevanagari-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens.
+   Declared as CSS custom properties as well as Tailwind colours so that the
+   high-contrast mode can override them in one place.
+   --------------------------------------------------------------------------- */
+:root {
+  --gov-navy: #0b3c68;
+  --gov-blue: #1b6ec2;
+  --gov-blue-tint: #eaf2fa;
+  --gov-saffron: #e1701a;
+  --gov-green: #1e7a46;
+  --gov-red: #b32217;
+  --gov-amber: #b8860b;
+  --gov-ink: #1a1a1a;
+  --gov-grey: #5b6770;
+  --gov-line: #d5dbe0;
+  --gov-bg: #ffffff;
+  --gov-bg-alt: #f4f6f8;
+
+  /* Driven by the A- / A / A+ control in the utility bar. */
+  --font-scale: 1;
+
+  color-scheme: light;
+}
+
+/* High-contrast mode: darker ink, stronger rules, no tinted bands.
+   Toggled from the utility bar; meets WCAG 2.1 AAA contrast for body text. */
+:root[data-contrast='high'] {
+  --gov-ink: #000000;
+  --gov-grey: #000000;
+  --gov-line: #000000;
+  --gov-bg-alt: #ffffff;
+  --gov-blue-tint: #ffffff;
+  --gov-blue: #0b3c68;
+}
+
+html {
+  font-size: calc(16px * var(--font-scale));
+}
+
+body {
+  margin: 0;
+  background: var(--gov-bg);
+  color: var(--gov-ink);
+  font-family: 'Noto Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hindi content picks up the Devanagari face. */
+:lang(hi) {
+  font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+}
+
+/* Numbers in tables, scores and amounts must align vertically. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Visible focus ring on every interactive element -- never removed. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--gov-saffron);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reusable component classes.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .skip-link {
+    @apply absolute left-2 -top-16 z-50 bg-gov-navy px-4 py-2 text-white
+           focus:top-2;
+  }
+
+  .container-gov {
+    @apply mx-auto w-full max-w-content px-4;
+  }
+
+  /* Structure comes from 1px rules, not shadows. */
+  .panel {
+    @apply border border-gov-line bg-white;
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-gov-line
+           bg-gov-blue-tint px-4 py-2.5;
+  }
+
+  .panel-title {
+    @apply text-base font-semibold text-gov-navy;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded border px-4 py-2
+           text-sm font-semibold transition-colors
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn border-gov-blue bg-gov-blue text-white hover:bg-gov-navy hover:border-gov-navy;
+  }
+
+  .btn-secondary {
+    @apply btn border-gov-line bg-white text-gov-navy hover:bg-gov-blue-tint;
+  }
+
+  .field-label {
+    @apply mb-1 block text-sm font-semibold text-gov-ink;
+  }
+
+  .field-input {
+    @apply w-full rounded border border-gov-line bg-white px-3 py-2 text-base
+           text-gov-ink placeholder:text-gov-grey
+           focus:border-gov-blue;
+  }
+
+  /* Dense data table: visible rules, zebra rows, tabular numerals. */
+  .table-gov {
+    @apply w-full border-collapse text-sm;
+  }
+  .table-gov th {
+    @apply border border-gov-line bg-gov-blue-tint px-3 py-2 text-left
+           font-semibold text-gov-navy;
+  }
+  .table-gov td {
+    @apply border border-gov-line px-3 py-2 align-top;
+  }
+  .table-gov tbody tr:nth-child(even) {
+    @apply bg-gov-bg-alt;
+  }
+}

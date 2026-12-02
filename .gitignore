@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local databases and stores
+*.db
+*.sqlite3
+backend/storage/*
+!backend/storage/.gitkeep
+backend/chroma_data/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Environment / secrets  -- never commit real keys
+.env
+.env.local
+*.pem
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Single-file preview build (npm run build:preview + scripts/bundle-preview.mjs)
+preview.html
+
+# All environment files except safe templates
+.env.*
+!.env.example
+!.env.*.example
+
+# Additional generated files
+*.log
+*.tmp
+vite.config.js.timestamp-*
+
+# SQLite temporary journal
+backend/_tmp_autogen.db-journal
+
+# Demo documents - review before public release
+backend/seeds/demo_docs/
+backend/seeds/ocr_specimen/

@@ -1,0 +1,121 @@
+# Full stack: web, api, worker, db, redis, chroma.
+#
+#   docker compose up --build        start everything
+#   docker compose logs -f api       follow the API log
+#   docker compose down -v           stop and delete the volumes
+#
+# First run takes a few minutes while images build. Afterwards it is seconds.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: codestrix
+      POSTGRES_PASSWORD: codestrix
+      POSTGRES_DB: codestrix
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"          # exposed so you can inspect the DB from the host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codestrix -d codestrix"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  chroma:
+    image: chromadb/chroma:0.5.23
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chromadata:/chroma/chroma
+    ports:
+      - "8001:8000"          # host 8001 to keep 8000 free for the API
+
+  api:
+    build:
+      context: ./backend
+      target: base
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://codestrix:codestrix@db:5432/codestrix
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      # .env's OLLAMA_BASE_URL is http://localhost:11434, correct for running
+      # the backend natively -- but "localhost" inside this container means
+      # the container itself, not the Windows host where Ollama actually
+      # runs. host.docker.internal is Docker Desktop's special hostname for
+      # "the machine running Docker", same fix as DATABASE_URL/REDIS_URL
+      # above for the same native-vs-container-networking reason.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    # Migrate, then seed, then serve. Seeding is idempotent so restarts are safe.
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m seeds.run_seed &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - ./backend:/app          # live reload of source during development
+      - uploads:/app/storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./backend
+      target: base
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://codestrix:codestrix@db:5432/codestrix
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    command: ["celery", "-A", "app.workers.celery_app.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    volumes:
+      - ./backend:/app
+      - uploads:/app/storage
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules      # keep the image's node_modules, not the host's
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  chromadata:
+  uploads:

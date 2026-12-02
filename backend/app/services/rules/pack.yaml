@@ -1,0 +1,52 @@
+# The deterministic rule pack.
+#
+# This file is the one place that says, for every rule_key a tender's
+# requirement set can reference, which category it belongs to by default and
+# whether a FAIL on it is a hard fail -- i.e. pins the bid's risk level to
+# CRITICAL no matter how high the numeric score comes out (see
+# app/services/scoring/engine.py). The tender-specific label, weight and
+# parameters live on TenderRequirement, seeded per tender; this file supplies
+# what is inherent to the check itself, not to any one tender.
+#
+# Adding a new checkable requirement is: add an evaluator function in
+# evaluators.py keyed by the same rule_key, then add an entry here. A
+# rule_key referenced by a tender but missing from this pack (or from
+# evaluators.EVALUATORS) is not silently skipped -- engine.py routes it to
+# NEEDS_HUMAN_REVIEW with a reason explaining that no automated check exists.
+version: "1.0.0"
+
+rules:
+  gst.registration_active:
+    hard_fail: false
+  gst.returns_filed:
+    hard_fail: false
+  pan.valid_and_linked:
+    hard_fail: false
+  itr.filed_recent:
+    hard_fail: false
+  mca.company_active:
+    hard_fail: false
+  udyam.registration_valid:
+    hard_fail: true
+  udyam.name_matches_pan:
+    hard_fail: false
+  epfo.registration_active:
+    hard_fail: false
+  esic.registration_active:
+    hard_fail: false
+  pq.average_turnover:
+    hard_fail: false
+  pq.past_experience:
+    hard_fail: false
+  pq.solvency:
+    hard_fail: false
+  tech.bis_certification:
+    hard_fail: false
+  tech.test_report_nabl:
+    hard_fail: false
+  mii.local_content:
+    hard_fail: false
+  emd.paid_or_exempt:
+    hard_fail: false
+  integrity.not_debarred:
+    hard_fail: true

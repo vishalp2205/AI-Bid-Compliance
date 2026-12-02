@@ -1,0 +1,37 @@
+# Render blueprint. New -> Blueprint in the Render dashboard, point at this repo.
+# Secrets (SECRET_KEY, ANTHROPIC_API_KEY, BACKEND_CORS_ORIGINS) are set in the
+# dashboard, never here. See docs/DEPLOYMENT.md for the RAM caveat: the Phase 3
+# AI dependencies do NOT fit in the free tier.
+services:
+  - type: web
+    name: codestrix-api
+    runtime: python
+    plan: free                      # upgrade to "standard" before Phase 3 AI deps
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: PORTAL_MODE
+        value: mock
+      - key: LLM_RECORD_MODE
+        value: replay
+      - key: SECRET_KEY
+        sync: false                 # set in the dashboard
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: codestrix-db
+          property: connectionString
+
+databases:
+  - name: codestrix-db
+    plan: free                      # free Postgres expires after 90 days
+    postgresMajorVersion: "16"
